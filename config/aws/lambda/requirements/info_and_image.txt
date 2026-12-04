@@ -93,7 +93,7 @@ listcrunch==1.0.0
     # via
     #   -c config/aws/lambda/requirements/all.txt
     #   -r config/aws/lambda/requirements/info_and_image.in
-lxml==6.1.3
+lxml==6.2.1
     # via
     #   -c config/aws/lambda/requirements/all.txt
     #   pikepdf

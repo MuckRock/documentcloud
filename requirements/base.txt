@@ -227,7 +227,7 @@ logzio-python-handler==4.1.9
     # via -r requirements/base.in
 luqum==0.8.1
     # via -r requirements/base.in
-lxml==6.1.1
+lxml==6.2.1
     # via
     #   pikepdf
     #   premailer
