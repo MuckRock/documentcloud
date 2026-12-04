@@ -50,7 +50,7 @@ asgiref==3.11.1
     # via
     #   -r requirements/base.txt
     #   django
-astroid==3.3.11
+astroid==4.4.0
     # via pylint
 asttokens==2.0.5
     # via
@@ -556,12 +556,12 @@ pyjwt==2.15.1
     #   -r requirements/base.txt
     #   djangorestframework-simplejwt
     #   social-auth-core
-pylint==3.3.9
+pylint==4.1.5
     # via
     #   -r requirements/local.in
     #   pylint-django
     #   pylint-plugin-utils
-pylint-django==2.7.0
+pylint-django==2.8.0
     # via -r requirements/local.in
 pylint-plugin-utils==0.9.0
     # via pylint-django
