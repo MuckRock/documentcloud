@@ -25,7 +25,7 @@ class AutoLastModifiedField(AutoCreatedField):
     By default, sets editable=False and default=datetime.now.
     """
 
-    def pre_save(self, model_instance, add):
+    def pre_save(self, model_instance, add): # pylint: disable=unused-argument
         value = now()
         setattr(model_instance, self.attname, value)
         return value

@@ -139,7 +139,6 @@ class TestSearch:
         sort_key="created_at",
         sort_reverse=True,
     ):
-        # pylint: disable=too-many-arguments
         expected_docs = [d for d in DOCUMENTS if test(d)]
         if public:
             expected_docs = [
