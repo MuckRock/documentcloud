@@ -12,7 +12,7 @@ pip-audit
 pytest
 pytest-sugar>=1
 pytest-mock
--e git+https://github.com/elritsch/python-sharedmock#egg=sharedmock
+-e git+https://github.com/elritsch/python-sharedmock@f12c7beb770bc67cccd52a25631e2ceee462a34a#egg=sharedmock
 pytest-watch
 
 # Code quality
