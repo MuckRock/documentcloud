@@ -38,7 +38,7 @@ then
     python -m venv .venv
     source .venv/bin/activate
     pip install awscli
-    pip install aws-sam-cli
+    pip install "aws-sam-cli>=1.173.0"
     pip install invoke
     inv deploy-lambdas $DEPLOY_CONTEXT
     deactivate
