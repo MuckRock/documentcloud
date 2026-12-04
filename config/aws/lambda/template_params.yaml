@@ -55,7 +55,7 @@ Resources:
   ProcessDocFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.process_doc
       CodeUri: ./awsbin/utils
       # Trigger function via HTTP
@@ -73,7 +73,7 @@ Resources:
   GetProgressFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.get_progress
       CodeUri: ./awsbin/utils
       # Trigger function via HTTP
@@ -91,7 +91,7 @@ Resources:
   ImportDocumentsFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.import_documents
       CodeUri: ./awsbin/utils
       # Trigger function via HTTP
@@ -109,7 +109,7 @@ Resources:
   ProcessPdfFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.process_pdf
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -126,7 +126,7 @@ Resources:
   ProcessPageCacheFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.process_page_cache
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -143,7 +143,7 @@ Resources:
   ExtractImageFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.extract_image
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -160,7 +160,7 @@ Resources:
   RedactDocFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.redact_doc
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -177,7 +177,7 @@ Resources:
   RunTesseractFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.run_tesseract
       CodeUri: ./awsbin/ocr
       Environment:
@@ -196,7 +196,7 @@ Resources:
   ConvertDocFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.run_document_conversion
       CodeUri: ./awsbin/document_conversion
       # Trigger function via SNS
@@ -213,7 +213,7 @@ Resources:
   AssembleTextFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.assemble_page_text
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -230,7 +230,7 @@ Resources:
   ExtractTextFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.extract_text_position
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -247,7 +247,7 @@ Resources:
   StartImportFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.start_import
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -264,7 +264,7 @@ Resources:
   ImportDocumentFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.import_document
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -281,7 +281,7 @@ Resources:
   FinishImportFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.finish_import
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -298,7 +298,7 @@ Resources:
   ModifyDocFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.modify_doc
       CodeUri: ./awsbin/info_and_image
       # Trigger function via SNS
@@ -315,7 +315,7 @@ Resources:
   RetryErrorsFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Runtime: python3.12
+      Runtime: python3.15
       Handler: main.retry_errors
       CodeUri: ./awsbin/utils
       # Trigger function via SNS

@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONUNBUFFERED 1
 
 RUN apt-get -qq -y update && apt-get -qq -y install \
