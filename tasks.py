@@ -242,6 +242,23 @@ def pip_compile_lambdas(c, upgrade=False, package=None):
         )
     )
 
+
+@task(name="pip-audit")
+def pip_audit(c, lambdas=False):
+    """Run pip-audit on the Django requirements, or the lambda requirements with --lambdas"""
+    audit = "pip-audit --no-deps --cache-dir /tmp/pip-audit-cache -r"
+    if lambdas:
+        cmd = f"{audit} config/aws/lambda/requirements/all.txt"
+    else:
+        cmd = (
+            'sh -c "'
+            f"{audit} requirements/base.txt; "
+            f"{audit} requirements/local.txt; "
+            f"{audit} requirements/production.txt"
+            '"'
+        )
+    c.run(DJANGO_RUN_USER.format(cmd=cmd))
+
 @task
 def build(c, opt="", service=""):
     """Build the docker images"""
