@@ -78,6 +78,15 @@ Before submitting a pull request, ensure all code passes quality and formatting 
 - If you want to run a subset of the tests, you can specify the directory containing the test you want with the `path` switch like so: `inv test --path documentcloud/documents`.
   - You can specify a single file in `--path` if you only want to run the tests in that file.
 
+
+### Dependency management
+
+Python dependencies are compiled with pip-tools and managed through invoke tasks:
+
+- **Django app:** [`requirements/README.md`](requirements/README.md) covers `inv pip-compile`, upgrading packages, and pinning rules.
+- **AWS Lambda processing:** [`config/aws/lambda/requirements/README.md`](config/aws/lambda/requirements/README.md) covers `inv pip-compile-lambdas` and how the tiers share versions.
+
+
 [docker-install]: https://docs.docker.com/install/
 [invoke-install]: http://www.pyinvoke.org/installing.html
 [python-install]: https://www.python.org/downloads/

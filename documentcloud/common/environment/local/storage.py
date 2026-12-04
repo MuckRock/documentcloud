@@ -29,7 +29,6 @@ class LocalStorageFile:
         self.handle = None
 
     def __enter__(self):
-        # pylint: disable=unspecified-encoding
         # Ensure that the path exists if writing
         if self.mode.startswith("w"):
             path = Path(self.filename)

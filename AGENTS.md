@@ -187,11 +187,15 @@ inv pip-compile                    # Compile requirements files
 inv pip-compile --upgrade          # Upgrade all packages
 inv pip-compile --package "name"   # Upgrade specific package
 inv pip-compile-lambdas            # Compile lambda requirements (same --upgrade/--package flags)
+inv pip-audit                      # Audit Django requirements for vulnerabilities
+inv pip-audit --lambdas            # Audit lambda requirements (all.txt)
 
 # Build
 inv build                          # Build docker images
 inv build --service documentcloud_django  # Build specific service
 ```
+
+See `requirements/README.md` and `config/aws/lambda/requirements/README.md` for how dependencies are compiled, upgraded and audited.
 
 ### Processing Setup (Local Development)
 
