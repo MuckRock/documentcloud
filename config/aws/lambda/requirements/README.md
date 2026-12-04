@@ -11,7 +11,7 @@ Pinned Python dependencies for the AWS Lambda processing functions, compiled wit
 | `info_and_image.in` | aioboto3, pdfplumber, pikepdf, listcrunch | info_and_image |
 | `all.in` | Nothing. This includes every tier | Never deployed |
 
-Each tier has `-r` on the tier it builds on, to include its packages. `all.in` includes every tier and is compiled first, so `all.txt` resolves every package together. Each tier then has `-c all.txt`, which only restricts versions and never installs anything, so shared packages get the same version in every lambda.
+Each tier applies -r on the tier it builds on, to include its packages. all.in includes every tier and is compiled first, so all.txt resolves every package together. The inv pip-compile-lambdas task then compiles each tier with -c all.txt, which only restricts versions and never installs anything, so shared packages get the same version in every lambda to prevent drift. The constraint goes on invoke command and not in the .in files because all.in includes the tiers with -r, so a -c all.txt inside them would make all.txt constrain its own compile and block upgrades of packages.
 
 Each `build_*.sh` script in `config/aws/lambda/` copies its compiled file to `$CODE_DIR/requirements.txt`, which is what `sam build` installs.
 

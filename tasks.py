@@ -236,9 +236,9 @@ def pip_compile_lambdas(c, upgrade=False, package=None):
             opt="-e PIP_TOOLS_CACHE_DIR=/tmp/pip-tools-cache",
             service="documentcloud_django",
             cmd=f"sh -c 'pip-compile {upgrade_flag} {req_dir}/all.in && "
-            f"pip-compile --upgrade {req_dir}/processing.in && "
-            f"pip-compile --upgrade {req_dir}/pdf.in && "
-            f"pip-compile --upgrade {req_dir}/info_and_image.in'",
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/processing.in && "
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/pdf.in && "
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/info_and_image.in'",
         )
     )
 
