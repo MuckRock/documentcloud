@@ -14,6 +14,7 @@ DJANGO_RUN_USER = COMPOSE_RUN_OPT_USER.format(
 )
 WEB_OPEN = "xdg-open {} > /dev/null 2>&1"
 
+
 @task
 def up(c):
     """Start the docker images"""
@@ -24,6 +25,7 @@ def up(c):
 def down(c):
     """Shut down the docker images"""
     c.run(f"docker compose down")
+
 
 @task
 def test(
@@ -221,6 +223,7 @@ def pip_compile(c, upgrade=False, package=None):
         )
     )
 
+
 @task(name="pip-compile-lambdas")
 def pip_compile_lambdas(c, upgrade=False, package=None):
     """Run pip compile for the lambda processing requirements"""
@@ -258,6 +261,7 @@ def pip_audit(c, lambdas=False):
             '"'
         )
     c.run(DJANGO_RUN_USER.format(cmd=cmd))
+
 
 @task
 def build(c, opt="", service=""):
@@ -325,4 +329,3 @@ def update_solr_config(c):
                     collection=collection,
                 )
             )
-

@@ -11,7 +11,7 @@ Pinned Python dependencies for the AWS Lambda processing functions, compiled wit
 | `info_and_image.in` | aioboto3, pdfplumber, pikepdf, listcrunch | info_and_image |
 | `all.in` | Nothing. This includes every tier | Never deployed |
 
-Each tier applies -r on the tier it builds on, to include its packages. all.in includes every tier and is compiled first, so all.txt resolves every package together. The inv pip-compile-lambdas task then compiles each tier with -c all.txt, which only restricts versions and never installs anything, so shared packages get the same version in every lambda to prevent drift. The constraint goes on invoke command and not in the .in files because all.in includes the tiers with -r, so a -c all.txt inside them would make all.txt constrain its own compile and block upgrades of packages.
+Each tier applies `-r` on the tier it builds on, to include its packages. `all.in` includes every tier and is compiled first, so `all.txt` resolves every package together. The `inv pip-compile-lambdas` task then compiles each tier with `-c all.txt`, which only restricts versions and never installs anything, so shared packages get the same version in every lambda to prevent drift. The constraint goes on the invoke command and not in the `.in` files because `all.in` includes the tiers with `-r`, so a `-c all.txt` inside them would make `all.txt` constrain its own compile and block package upgrades.
 
 Each `build_*.sh` script in `config/aws/lambda/` copies its compiled file to `$CODE_DIR/requirements.txt`, which is what `sam build` installs.
 
@@ -43,7 +43,6 @@ Commit the `.in` and `.txt` files together.
 
 If you skip step 2, the new tier's extras and their dependencies aren't covered by the shared resolve and can pin different versions from the other tiers.
 
-
 ## Checking for vulnerabilities
 
 ```
@@ -51,7 +50,6 @@ inv pip-audit --lambdas
 ```
 
 Audits `all.txt`, which pins every package in every tier, so one audit covers all the lambdas. Fix a finding with `inv pip-compile-lambdas --package <name>==<fixed version>`, then rerun the audit. The tiers follow `all.txt`, so the fix reaches every lambda that installs the package.
-
 
 ## Things to know
 
