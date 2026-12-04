@@ -5,6 +5,7 @@ handling baked in.
 
 # Standard Library
 import logging
+import multiprocessing
 import sys
 from concurrent import futures
 from functools import wraps
@@ -22,6 +23,9 @@ from . import utils
 env = environ.Env()
 
 USE_TIMEOUT = env.bool("USE_TIMEOUT", True)
+# pebble needs fork, since Python 3.14 defaults to forkserver
+# https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods
+FORK_CONTEXT = multiprocessing.get_context("fork")
 TIMEOUTS = env.list("TIMEOUTS", cast=int)
 DEFAULT_TIMEOUTS = TIMEOUTS if USE_TIMEOUT else None
 RUN_COUNT = "runcount"
@@ -78,9 +82,9 @@ def pubsub_function(
 
                 # Set up the timeout
                 timeout_seconds = timeouts[run_count]
-                concurrent_func = concurrent.process(timeout=timeout_seconds)(
-                    err_handle_func
-                )
+                concurrent_func = concurrent.process(
+                    timeout=timeout_seconds, context=FORK_CONTEXT
+                )(err_handle_func)
                 future = concurrent_func(*args, **kwargs)
                 func_ = future.result
             else:
@@ -116,7 +120,9 @@ def pubsub_function_import(redis, finish_pubsub_topic):
 
             # Set up the timeout
             timeout_seconds = 800  # lambda timeout is 900
-            concurrent_func = concurrent.process(timeout=timeout_seconds)(func)
+            concurrent_func = concurrent.process(
+                timeout=timeout_seconds, context=FORK_CONTEXT
+            )(func)
             future = concurrent_func(*args, **kwargs)
 
             try:
