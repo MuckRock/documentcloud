@@ -56,11 +56,12 @@ asttokens==2.0.5
     # via
     #   -r requirements/base.txt
     #   stack-data
-attrs==19.3.0
+attrs==26.1.0
     # via
     #   -r requirements/base.txt
     #   aiohttp
     #   jsonschema
+    #   referencing
 babel==2.18.0
     # via sphinx
 backcall==0.1.0
@@ -205,7 +206,7 @@ django-compressor==4.6.0
     # via -r requirements/base.txt
 django-cors-headers==3.13.0
     # via -r requirements/base.txt
-django-coverage-plugin==2.0.3
+django-coverage-plugin==2.0.4
     # via -r requirements/local.in
 django-cprofile-middleware==1.0.5
     # via -r requirements/base.txt
@@ -349,15 +350,19 @@ jmespath==0.9.4
     #   aiobotocore
     #   boto3
     #   botocore
-jsonschema==4.17.3
+jsonschema==4.26.0
     # via
     #   -r requirements/base.txt
     #   drf-spectacular
+jsonschema-specifications==2025.9.1
+    # via
+    #   -r requirements/base.txt
+    #   jsonschema
 kombu==5.4.2
     # via
     #   -r requirements/base.txt
     #   celery
-levenshtein==0.27.3
+levenshtein==0.27.5
     # via python-levenshtein
 license-expression==30.4.4
     # via cyclonedx-python-lib
@@ -376,7 +381,7 @@ markdown==3.8.1
     # via -r requirements/base.txt
 markdown-it-py==4.0.0
     # via rich
-markupsafe==3.0.3
+markupsafe==3.0.4
     # via
     #   jinja2
     #   werkzeug
@@ -404,7 +409,7 @@ multidict==6.9.1
     #   yarl
 mypy-extensions==0.4.3
     # via black
-numpy==2.2.6
+numpy==2.5.5
     # via
     #   -r requirements/base.txt
     #   opencv-python-headless
@@ -413,7 +418,7 @@ oauthlib==4.0.1
     #   -r requirements/base.txt
     #   requests-oauthlib
     #   social-auth-core
-opencv-python-headless==4.13.0.92
+opencv-python-headless==4.14.0.94
     # via -r requirements/base.txt
 opentelemetry-api==1.45.3
     # via
@@ -572,10 +577,6 @@ pyproject-hooks==1.2.0
     # via
     #   build
     #   pip-tools
-pyrsistent==0.18.0
-    # via
-    #   -r requirements/base.txt
-    #   jsonschema
 pysolr==3.11.0
     # via -r requirements/base.txt
 pytest==9.0.3
@@ -600,7 +601,7 @@ python-dateutil==2.9.0.post0
     #   botocore
     #   celery
     #   faker
-python-levenshtein==0.27.3
+python-levenshtein==0.27.5
     # via -r requirements/local.in
 python-redis-lock[django]==3.3.1
     # via -r requirements/base.txt
@@ -614,13 +615,13 @@ pytokens==0.4.1
     # via black
 pytz==2022.1
     # via -r requirements/base.txt
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via
     #   -r requirements/base.txt
     #   drf-spectacular
-rapidfuzz==3.14.5
+rapidfuzz==3.14.7
     # via levenshtein
-rcssmin==1.2.2
+rcssmin==1.3.0
     # via
     #   -r requirements/base.txt
     #   django-compressor
@@ -630,6 +631,11 @@ redis==8.1.0
     #   django-redis
     #   fakeredis
     #   python-redis-lock
+referencing==0.37.0
+    # via
+    #   -r requirements/base.txt
+    #   jsonschema
+    #   jsonschema-specifications
 requests==2.33.0
     # via
     #   -r requirements/base.txt
@@ -654,10 +660,15 @@ rest-social-auth==9.0.0
     # via -r requirements/base.txt
 rich==14.3.3
     # via pip-audit
-rjsmin==1.2.5
+rjsmin==1.3.0
     # via
     #   -r requirements/base.txt
     #   django-compressor
+rpds-py==2026.9.1
+    # via
+    #   -r requirements/base.txt
+    #   jsonschema
+    #   referencing
 rules==2.1
     # via -r requirements/base.txt
 s3transfer==0.14.0
