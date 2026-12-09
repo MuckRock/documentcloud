@@ -136,8 +136,7 @@ class AwsStorage:
 
                 await asyncio.gather(*tasks)
 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(main())
+        asyncio.run(main())
 
     def presign_url(self, file_name, method_name, use_custom_domain=False):
 
@@ -266,8 +265,7 @@ class AwsStorage:
                     tasks.append(object_acl.put(ACL=ACLS[access]))
                 await asyncio.gather(*tasks)
 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(main())
+        asyncio.run(main())
 
     def async_download(self, file_names):
         """Download given files in parallel"""
@@ -286,8 +284,7 @@ class AwsStorage:
                     tasks.append(as3_client.download_fileobj(bucket, key, datum))
                 await asyncio.gather(*tasks, return_exceptions=True)
 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(main())
+        asyncio.run(main())
 
         return_data = []
         for datum in data:
@@ -311,8 +308,7 @@ class AwsStorage:
                     tasks.append(object_.content_length)
                 return await asyncio.gather(*tasks, return_exceptions=True)
 
-        loop = asyncio.get_event_loop()
-        sizes = loop.run_until_complete(main())
+        sizes = asyncio.run(main())
         return [0 if isinstance(s, Exception) else s for s in sizes]
 
     def list(self, file_prefix, marker=None, limit=None):

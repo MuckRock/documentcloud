@@ -197,6 +197,31 @@ class TestAddOnRunAPI:
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
+    def test_create_parameters_draft7_schema(self, client):
+        """Add-on schemas without $schema are validated as Draft 7"""
+        # Array-form items is valid Draft 7 but an invalid Draft 2020-12 schema
+        addon = AddOnFactory(
+            parameters={
+                "type": "object",
+                "properties": {
+                    "pair": {"type": "array", "items": [{"type": "string"}]}
+                },
+            }
+        )
+        client.force_authenticate(user=addon.user)
+        response = client.post(
+            "/api/addon_runs/",
+            {"addon": addon.pk, "parameters": {"pair": ["a"]}},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        response = client.post(
+            "/api/addon_runs/",
+            {"addon": addon.pk, "parameters": {"pair": [1]}},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
     def test_retrieve(self, client):
         """Test retrieving a add-on run"""
         run = AddOnRunFactory()

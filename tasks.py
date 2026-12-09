@@ -14,6 +14,7 @@ DJANGO_RUN_USER = COMPOSE_RUN_OPT_USER.format(
 )
 WEB_OPEN = "xdg-open {} > /dev/null 2>&1"
 
+
 @task
 def up(c):
     """Start the docker images"""
@@ -24,6 +25,7 @@ def up(c):
 def down(c):
     """Shut down the docker images"""
     c.run(f"docker compose down")
+
 
 @task
 def test(
@@ -221,6 +223,7 @@ def pip_compile(c, upgrade=False, package=None):
         )
     )
 
+
 @task(name="pip-compile-lambdas")
 def pip_compile_lambdas(c, upgrade=False, package=None):
     """Run pip compile for the lambda processing requirements"""
@@ -236,11 +239,30 @@ def pip_compile_lambdas(c, upgrade=False, package=None):
             opt="-e PIP_TOOLS_CACHE_DIR=/tmp/pip-tools-cache",
             service="documentcloud_django",
             cmd=f"sh -c 'pip-compile {upgrade_flag} {req_dir}/all.in && "
-            f"pip-compile --upgrade {req_dir}/processing.in && "
-            f"pip-compile --upgrade {req_dir}/pdf.in && "
-            f"pip-compile --upgrade {req_dir}/info_and_image.in'",
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/processing.in && "
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/pdf.in && "
+            f"pip-compile --upgrade -c {req_dir}/all.txt {req_dir}/info_and_image.in'",
         )
     )
+
+
+@task(name="pip-audit")
+def pip_audit(c, lambdas=False):
+    """Run pip-audit on the Django requirements, or the lambda requirements with --lambdas"""
+    audit = "pip-audit --no-deps --cache-dir /tmp/pip-audit-cache -r"
+    if lambdas:
+        cmd = f"{audit} config/aws/lambda/requirements/all.txt"
+    else:
+        # Audit every file, but fail if any of them has findings
+        cmd = (
+            "sh -c 'rc=0; "
+            f"{audit} requirements/base.txt || rc=1; "
+            f"{audit} requirements/local.txt || rc=1; "
+            f"{audit} requirements/production.txt || rc=1; "
+            "exit $rc'"
+        )
+    c.run(DJANGO_RUN_USER.format(cmd=cmd))
+
 
 @task
 def build(c, opt="", service=""):
@@ -308,4 +330,3 @@ def update_solr_config(c):
                     collection=collection,
                 )
             )
-

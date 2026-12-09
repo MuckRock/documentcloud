@@ -179,7 +179,6 @@ class AddOn(models.Model):
 
     def dispatch(self, uuid, user, documents, query, parameters, event_id):
         """Activate the GitHub Action for this add-on"""
-        # pylint: disable=too-many-arguments
         tokens = self.get_tokens(user)
         # There is a key limit of 10, to work around this, we nest inside another
         # JSON object.  To remain backward compatible, we introduce a version

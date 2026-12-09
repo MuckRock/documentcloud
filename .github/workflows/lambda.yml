@@ -18,10 +18,13 @@ jobs:
           git lfs install
           git lfs fetch --all
           git lfs checkout
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v4
+      - name: Set up Python 3.15
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          # 3.14 is the default for installing SAM CLI, whose cfn-lint dependency doesn't support 3.15 yet. sam build needs python3.15
+          python-version: |
+            3.15
+            3.14
       - name: Show deployment info
         run: |
           echo "Deployment environment: ${{ github.event.deployment.environment }}"
