@@ -1,3 +1,5 @@
+name: ${COMPOSE_PROJECT_NAME:-documentcloud}
+
 volumes:
   local_postgres15_data: {}
   local_postgres15_data_backups: {}
@@ -12,7 +14,7 @@ services:
       context: .
       dockerfile: ./compose/local/django/Dockerfile
       network: host
-    image: documentcloud_local_django
+    image: documentcloud_local_django:${COMPOSE_PROJECT_NAME:-documentcloud}
     depends_on:
       - documentcloud_postgres
       - documentcloud_redis
@@ -37,7 +39,7 @@ services:
     build:
       context: .
       dockerfile: ./compose/production/postgres/Dockerfile
-    image: documentcloud_production_postgres15
+    image: documentcloud_production_postgres15:${COMPOSE_PROJECT_NAME:-documentcloud}
     volumes:
       - local_postgres15_data:/var/lib/postgresql/data
       - local_postgres15_data_backups:/backups
@@ -94,7 +96,7 @@ services:
 
   documentcloud_celeryworker:
     <<: *django
-    image: documentcloud_local_celeryworker
+    image: documentcloud_local_celeryworker:${COMPOSE_PROJECT_NAME:-documentcloud}
     depends_on:
       - documentcloud_redis
       - documentcloud_processing_redis
@@ -106,7 +108,7 @@ services:
 
   documentcloud_celerybeat:
     <<: *django
-    image: documentcloud_local_celerybeat
+    image: documentcloud_local_celerybeat:${COMPOSE_PROJECT_NAME:-documentcloud}
     depends_on:
       - documentcloud_redis
       - documentcloud_processing_redis
@@ -117,5 +119,8 @@ services:
       - squarelet_default
 
 networks:
+  # Squarelet's nginx proxies api.dev.documentcloud.org to whichever container
+  # holds its alias here. A second checkout sets
+  # SQUARELET_NETWORK_EXTERNAL=false in .env to get a private network instead.
   squarelet_default:
-    external: true
+    external: ${SQUARELET_NETWORK_EXTERNAL:-true}
