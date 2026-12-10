@@ -57,8 +57,10 @@ services:
     volumes:
       - local_minio_data:/data
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      # A second checkout sets the *_PORT variables to 0 in .env for random
+      # host ports, so it can run beside the main one.
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     command: server /data --console-address ":9001"
     env_file:
       - ./.envs/.local/.django
@@ -71,7 +73,7 @@ services:
   documentcloud_solr:
     image: solr:8.3
     ports:
-      - "8983:8983"
+      - "${SOLR_PORT:-8983}:8983"
     volumes:
       - local_solr_data:/var/solr
       - ./config/solr:/config
@@ -84,7 +86,7 @@ services:
   documentcloud_test_solr:
     image: solr:8.3
     ports:
-      - "8984:8983"
+      - "${TEST_SOLR_PORT:-8984}:8983"
     volumes:
       - local_solr_test_data:/var/solr
       - ./config/solr:/config
