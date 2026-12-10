@@ -30,10 +30,10 @@ services:
     networks:
       default:
         aliases:
-          - internal.api.dev.documentcloud.org
+          - api.dev.documentcloud.org.internal
       squarelet_default:
         aliases:
-          - internal.api.dev.documentcloud.org
+          - api.dev.documentcloud.org.internal
 
   documentcloud_postgres:
     build:
