@@ -174,7 +174,7 @@ defusedxml==0.7.1
     #   social-auth-core
 dill==0.4.1
     # via pylint
-django==5.2.18
+django==5.2.20
     # via
     #   -r requirements/base.txt
     #   daily-active-users
