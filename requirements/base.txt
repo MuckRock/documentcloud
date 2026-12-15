@@ -94,7 +94,7 @@ defusedxml==0.7.1
     # via
     #   python3-openid
     #   social-auth-core
-django==5.2.18
+django==5.2.20
     # via
     #   -r requirements/base.in
     #   daily-active-users

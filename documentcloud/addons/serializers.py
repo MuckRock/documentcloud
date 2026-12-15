@@ -230,8 +230,12 @@ class AddOnRunSerializer(FlexFieldsModelSerializer):
         """Validate the parameters using jsonschema"""
         if "parameters" in attrs:
             try:
+                # Add-on schemas were written for Draft 7; without $schema,
+                # jsonschema would otherwise use the latest draft
                 jsonschema.validate(
-                    instance=attrs.pop("parameters"), schema=attrs["addon"].parameters
+                    instance=attrs.pop("parameters"),
+                    schema=attrs["addon"].parameters,
+                    cls=jsonschema.Draft7Validator,
                 )
             except jsonschema.exceptions.ValidationError as exc:
                 raise serializers.ValidationError(exc.message)

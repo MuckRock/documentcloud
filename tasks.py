@@ -253,12 +253,13 @@ def pip_audit(c, lambdas=False):
     if lambdas:
         cmd = f"{audit} config/aws/lambda/requirements/all.txt"
     else:
+        # Audit every file, but fail if any of them has findings
         cmd = (
-            'sh -c "'
-            f"{audit} requirements/base.txt; "
-            f"{audit} requirements/local.txt; "
-            f"{audit} requirements/production.txt"
-            '"'
+            "sh -c 'rc=0; "
+            f"{audit} requirements/base.txt || rc=1; "
+            f"{audit} requirements/local.txt || rc=1; "
+            f"{audit} requirements/production.txt || rc=1; "
+            "exit $rc'"
         )
     c.run(DJANGO_RUN_USER.format(cmd=cmd))
 
