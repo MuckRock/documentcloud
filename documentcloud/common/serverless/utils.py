@@ -67,7 +67,6 @@ def get_redis():
         "socket_timeout": REDIS_SOCKET_TIMEOUT,
         "socket_keepalive": True,
         "socket_connect_timeout": REDIS_SOCKET_CONNECT_TIMEOUT,
-        "retry_on_timeout": True,
         "health_check_interval": REDIS_HEALTH_CHECK_INTERVAL,
     }
 
