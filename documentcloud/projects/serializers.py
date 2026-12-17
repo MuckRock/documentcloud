@@ -234,7 +234,7 @@ class CollaborationSerializer(FlexFieldsModelSerializer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         request = self.context.get("request")
-        if request and request.user and "user" in self.fields:
+        if request and request.user.is_authenticated:
             self.fields["user"].queryset = User.objects.get_viewable(request.user)
 
     def validate_access(self, value):
@@ -262,7 +262,7 @@ class CollaborationSerializer(FlexFieldsModelSerializer):
         user = attrs.get("user")
         if user and email_user and user != email_user:
             raise serializers.ValidationError(
-                "`user` and `email` must refer to the same user"
+                {"user": "`user` and `email` must refer to the same user"}
             )
         user = user or email_user
 
