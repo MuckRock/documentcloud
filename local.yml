@@ -57,8 +57,11 @@ services:
     volumes:
       - local_minio_data:/data
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      # `compose run` starts minio and solr as django's dependencies, so a
+      # second checkout sets the *_PORT variables to 0 in .env for random
+      # host ports beside the main stack.
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     command: server /data --console-address ":9001"
     env_file:
       - ./.envs/.local/.django
@@ -71,7 +74,7 @@ services:
   documentcloud_solr:
     image: solr:8.3
     ports:
-      - "8983:8983"
+      - "${SOLR_PORT:-8983}:8983"
     volumes:
       - local_solr_data:/var/solr
       - ./config/solr:/config
