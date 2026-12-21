@@ -713,6 +713,12 @@ ANON_RL_MESSAGE = env(
     "message in error, please contact info@documentcloud.org",
 )
 
+# Collaborator Rate Limit
+# ------------------------------------------------------------------------------
+# max collaborators a user may add per window, in seconds
+COLLABORATOR_ADD_LIMIT = env.int("COLLABORATOR_ADD_LIMIT", default=100)
+COLLABORATOR_ADD_WINDOW = env.int("COLLABORATOR_ADD_WINDOW", default=60 * 60 * 24)
+
 # Page validation
 # ------------------------------------------------------------------------------
 MAX_PAGES = env.int("MAX_PAGES", default=50)

@@ -1,10 +1,12 @@
 # Django
 from django.db import connection, reset_queries
 from django.test.utils import override_settings
+from django.utils import timezone
 from rest_framework import status
 
 # Standard Library
 import json
+from datetime import timedelta
 
 # Third Party
 import pytest
@@ -786,6 +788,53 @@ class TestCollaborationAPI:
             f"/api/projects/{project.pk}/users/", {"email": user.email}
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @override_settings(COLLABORATOR_ADD_LIMIT=2)
+    def test_create_rate_limited(self, client, project):
+        """Adding collaborators is blocked at the limit, across projects"""
+        client.force_authenticate(user=project.user)
+        other_project = ProjectFactory(user=project.user)
+        *allowed, blocked = UserFactory.create_batch(3)
+        for user in allowed:
+            response = client.post(
+                f"/api/projects/{project.pk}/users/", {"email": user.email}
+            )
+            assert response.status_code == status.HTTP_201_CREATED
+
+        response = client.post(
+            f"/api/projects/{other_project.pk}/users/", {"email": blocked.email}
+        )
+        assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+        assert not other_project.collaborators.filter(pk=blocked.pk).exists()
+
+    @override_settings(COLLABORATOR_ADD_LIMIT=1, COLLABORATOR_ADD_WINDOW=3600)
+    @pytest.mark.parametrize("age", [timedelta(hours=2), None])
+    def test_create_rate_limit_ignores_old(self, client, project, user, age):
+        """Collaborations before the window, or with no timestamp, do not count"""
+        Collaboration.objects.create(
+            project=project,
+            user=UserFactory(),
+            creator=project.user,
+            created_at=age and timezone.now() - age,
+        )
+        client.force_authenticate(user=project.user)
+        response = client.post(
+            f"/api/projects/{project.pk}/users/", {"email": user.email}
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+
+    @override_settings(COLLABORATOR_ADD_LIMIT=1)
+    def test_create_rate_limit_ignores_own_projects(self, client, user):
+        """Creating projects does not use up the limit"""
+        owner = UserFactory()
+        client.force_authenticate(user=owner)
+        for title in ["One", "Two"]:
+            response = client.post("/api/projects/", {"title": title})
+            assert response.status_code == status.HTTP_201_CREATED
+        response = client.post(
+            f"/api/projects/{response.json()['id']}/users/", {"email": user.email}
+        )
+        assert response.status_code == status.HTTP_201_CREATED
 
     def test_retrieve(self, client, user):
         """Test retrieving a user from project"""
