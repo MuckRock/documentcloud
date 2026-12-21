@@ -78,6 +78,10 @@ botocore==1.40.61
     #   aiobotocore
     #   boto3
     #   s3transfer
+cachetools==8.0.5
+    # via
+    #   -r requirements/base.txt
+    #   zenpy
 celery==5.4.0
     # via
     #   -r requirements/base.txt
@@ -473,6 +477,7 @@ python-dateutil==2.9.0.post0
     #   aiobotocore
     #   botocore
     #   celery
+    #   zenpy
 python-redis-lock[django]==3.3.1
     # via -r requirements/base.txt
 python-slugify==3.0.3
@@ -482,7 +487,9 @@ python3-openid==3.1.0
     #   -r requirements/base.txt
     #   social-auth-core
 pytz==2022.1
-    # via -r requirements/base.txt
+    # via
+    #   -r requirements/base.txt
+    #   zenpy
 pyyaml==6.0.4
     # via
     #   -r requirements/base.txt
@@ -512,6 +519,7 @@ requests==2.33.0
     #   requests-oauthlib
     #   social-auth-core
     #   squarelet-auth
+    #   zenpy
 requests-oauthlib==1.2.0
     # via
     #   -r requirements/base.txt
@@ -545,6 +553,7 @@ six==1.17.0
     #   furl
     #   orderedmultidict
     #   python-dateutil
+    #   zenpy
 smart-open==7.5.1
     # via -r requirements/base.txt
 social-auth-app-django==5.6.0
@@ -625,6 +634,8 @@ yarl==1.25.1
     # via
     #   -r requirements/base.txt
     #   aiohttp
+zenpy==2.0.57
+    # via -r requirements/base.txt
 
 # The following packages are considered to be unsafe in a requirements file:
 # setuptools
