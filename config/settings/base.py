@@ -732,3 +732,10 @@ SQUARELET_SERVICE_USER_AGENT = env(
     "SQUARELET_SERVICE_USER_AGENT", default="DocumentCloud"
 )
 SOCIAL_AUTH_SQUARELET_USER_AGENT = SQUARELET_SERVICE_USER_AGENT
+
+# Zendesk
+# ------------------------------------------------------------------------------
+USE_ZENDESK = env.bool("USE_ZENDESK", default=False)
+ZENDESK_SUBDOMAIN = env("ZENDESK_SUBDOMAIN", default="")
+ZENDESK_EMAIL = env("ZENDESK_EMAIL", default="")
+ZENDESK_TOKEN = env("ZENDESK_TOKEN", default="")

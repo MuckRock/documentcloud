@@ -3,9 +3,11 @@ from django.conf import settings
 from django.contrib.flatpages.models import FlatPage
 from django.contrib.sites.models import Site
 from django.core import mail as django_mail
+from django.core.cache import cache
 from django.db import transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed
 
 # Standard Library
@@ -13,6 +15,7 @@ import hashlib
 import hmac
 import time
 import uuid
+from datetime import timedelta
 from email.utils import parseaddr
 from unittest import mock
 
@@ -24,6 +27,7 @@ from rest_framework_simplejwt.settings import api_settings
 # DocumentCloud
 from documentcloud.core.authentication import SquareletJWTAuthentication
 from documentcloud.core.mail import send_mail
+from documentcloud.core.utils import create_zendesk_ticket, is_rate_limited
 from documentcloud.users.tests.factories import UserFactory
 
 
@@ -240,3 +244,142 @@ class TestEmailSenderDomain:
             domain
             == parseaddr(settings.ADDON_MAIL_FROM["klaxon"])[1].rpartition("@")[2]
         )
+
+
+@override_settings(
+    USE_ZENDESK=True,
+    ZENDESK_EMAIL="test@example.com",
+    ZENDESK_TOKEN="test-token-12345",
+    ZENDESK_SUBDOMAIN="test-subdomain",
+)
+class TestCreateZendeskTicket(TestCase):
+    subject = "Test Ticket"
+    description = "This is a test ticket description"
+
+    def created_ticket(self, mock_zenpy):
+        """The Ticket object handed to Zenpy's tickets.create"""
+        return mock_zenpy.return_value.tickets.create.call_args.args[0]
+
+    @override_settings(USE_ZENDESK=False)
+    @mock.patch("documentcloud.core.utils.Zenpy")
+    def test_skipped_when_zendesk_disabled(self, mock_zenpy):
+        assert create_zendesk_ticket(self.subject, self.description) is None
+        mock_zenpy.assert_not_called()
+
+    @mock.patch("documentcloud.core.utils.Zenpy")
+    def test_skipped_when_any_credential_missing(self, mock_zenpy):
+        for setting in ["ZENDESK_EMAIL", "ZENDESK_TOKEN", "ZENDESK_SUBDOMAIN"]:
+            with self.subTest(setting=setting), override_settings(**{setting: ""}):
+                assert create_zendesk_ticket(self.subject, self.description) is None
+        mock_zenpy.assert_not_called()
+
+    @mock.patch("documentcloud.core.utils.Zenpy")
+    def test_creates_ticket_with_given_fields(self, mock_zenpy):
+        audit = mock_zenpy.return_value.tickets.create.return_value
+        audit.ticket.id = 12345
+
+        result = create_zendesk_ticket(
+            self.subject, self.description, "high", ["test", "automated"]
+        )
+
+        mock_zenpy.assert_called_once_with(
+            email="test@example.com",
+            token="test-token-12345",
+            subdomain="test-subdomain",
+        )
+        ticket = self.created_ticket(mock_zenpy)
+        assert ticket.subject == self.subject
+        assert ticket.description == self.description
+        assert ticket.priority == "high"
+        assert ticket.tags == ["test", "automated"]
+        assert result == audit
+
+    @mock.patch("documentcloud.core.utils.Zenpy")
+    def test_defaults_to_normal_priority_and_no_tags(self, mock_zenpy):
+        create_zendesk_ticket(self.subject, self.description)
+
+        ticket = self.created_ticket(mock_zenpy)
+        assert ticket.priority == "normal"
+        assert ticket.tags == []
+
+    @mock.patch("documentcloud.core.utils.Zenpy")
+    @mock.patch("documentcloud.core.utils.logger.error")
+    def test_logs_and_reraises_zendesk_errors(self, mock_logger, mock_zenpy):
+        error = Exception("Zendesk API error")
+        mock_zenpy.return_value.tickets.create.side_effect = error
+
+        with pytest.raises(Exception) as exc_info:
+            create_zendesk_ticket(self.subject, self.description)
+
+        assert exc_info.value is error
+        mock_logger.assert_called_once()
+        assert "Failed to create Zendesk ticket" in str(mock_logger.call_args)
+
+
+@mock.patch("documentcloud.core.utils.create_zendesk_ticket")
+class TestIsRateLimited:
+    user = mock.Mock(pk=1)
+
+    @pytest.fixture(autouse=True)
+    def clear_cache(self):
+        cache.clear()
+
+    def test_not_limited_under_limit(self, mock_ticket):
+        count_fn = mock.Mock(return_value=2)
+        assert not is_rate_limited(self.user, count_fn, 3, 60, "Subject", "Description")
+        mock_ticket.assert_not_called()
+
+    def test_limited_at_limit(self, mock_ticket):
+        count_fn = mock.Mock(return_value=3)
+        assert is_rate_limited(self.user, count_fn, 3, 60)
+        mock_ticket.assert_not_called()
+
+    def test_counts_actions_since_window_start(self, mock_ticket):
+        count_fn = mock.Mock(return_value=0)
+        before = timezone.now()
+
+        is_rate_limited(self.user, count_fn, 3, 3600)
+
+        user, window_start = count_fn.call_args.args
+        assert user is self.user
+        assert (
+            before - timedelta(seconds=3600)
+            <= window_start
+            <= timezone.now() - timedelta(seconds=3600)
+        )
+        mock_ticket.assert_not_called()
+
+    def test_files_ticket_when_limited(self, mock_ticket):
+        count_fn = mock.Mock(return_value=5)
+
+        assert is_rate_limited(
+            self.user,
+            count_fn,
+            3,
+            60,
+            zendesk_subject="Subject",
+            zendesk_description="Description",
+            extra_tags=["collaborators"],
+        )
+
+        mock_ticket.assert_called_once_with(
+            subject="Subject",
+            description="Description",
+            tags=["rate-limit", "collaborators"],
+        )
+
+    def test_files_one_ticket_per_user_each_window(self, mock_ticket):
+        count_fn = mock.Mock(return_value=5)
+        other_user = mock.Mock(pk=2)
+
+        for user in [self.user, self.user, other_user]:
+            assert is_rate_limited(user, count_fn, 3, 60, "Subject", "Description")
+
+        assert mock_ticket.call_count == 2
+
+    def test_limited_when_ticket_fails(self, mock_ticket):
+        mock_ticket.side_effect = Exception("Zendesk API error")
+        count_fn = mock.Mock(return_value=5)
+
+        assert is_rate_limited(self.user, count_fn, 3, 60, "Subject", "Description")
+        mock_ticket.assert_called_once()
