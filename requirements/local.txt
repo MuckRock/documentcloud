@@ -94,6 +94,10 @@ cachecontrol[filecache]==0.14.4
     # via
     #   cachecontrol
     #   pip-audit
+cachetools==8.0.5
+    # via
+    #   -r requirements/base.txt
+    #   zenpy
 celery==5.4.0
     # via
     #   -r requirements/base.txt
@@ -601,6 +605,7 @@ python-dateutil==2.9.0.post0
     #   botocore
     #   celery
     #   faker
+    #   zenpy
 python-levenshtein==0.27.5
     # via -r requirements/local.in
 python-redis-lock[django]==3.3.1
@@ -614,7 +619,9 @@ python3-openid==3.1.0
 pytokens==0.4.1
     # via black
 pytz==2022.1
-    # via -r requirements/base.txt
+    # via
+    #   -r requirements/base.txt
+    #   zenpy
 pyyaml==6.0.4
     # via
     #   -r requirements/base.txt
@@ -650,6 +657,7 @@ requests==2.33.0
     #   social-auth-core
     #   sphinx
     #   squarelet-auth
+    #   zenpy
 requests-mock==1.9.3
     # via -r requirements/local.in
 requests-oauthlib==1.2.0
@@ -687,6 +695,7 @@ six==1.17.0
     #   orderedmultidict
     #   python-dateutil
     #   requests-mock
+    #   zenpy
 smart-open==7.5.1
     # via -r requirements/base.txt
 snowballstemmer==3.0.1
@@ -799,6 +808,8 @@ yarl==1.25.1
     # via
     #   -r requirements/base.txt
     #   aiohttp
+zenpy==2.0.57
+    # via -r requirements/base.txt
 
 # The following packages are considered to be unsafe in a requirements file:
 # pip

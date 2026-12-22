@@ -84,3 +84,6 @@ drf-spectacular
 # Python 2 compatibility some packages still require
 six==1.17.0
 
+# Zendesk
+zenpy
+

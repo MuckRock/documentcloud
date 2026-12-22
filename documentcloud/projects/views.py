@@ -1,7 +1,9 @@
 # Django
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.expressions import Exists, OuterRef, Value
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from rest_framework import exceptions, filters, serializers, viewsets
@@ -24,6 +26,7 @@ from documentcloud.core.permissions import (
     DjangoObjectPermissionsOrAnonReadOnly,
     ProjectPermissions,
 )
+from documentcloud.core.utils import is_rate_limited
 from documentcloud.documents.decorators import (
     anonymous_cache_control,
     conditional_cache_control,
@@ -688,8 +691,40 @@ class CollaborationViewSet(FlexFieldsModelViewSet):
             raise exceptions.PermissionDenied(
                 "You do not have permission to add collaborators to this project"
             )
+        self.check_rate_limit()
 
         serializer.save(project=project, creator=self.request.user)
+
+    def check_rate_limit(self):
+        """Raises `Throttled` if the user has added too many collaborators recently"""
+        user = self.request.user
+        limit = settings.COLLABORATOR_ADD_LIMIT
+        window = settings.COLLABORATOR_ADD_WINDOW
+        hours = f"{window / 3600:g}"
+        user_url = reverse("admin:users_user_change", args=[user.pk])
+
+        if is_rate_limited(
+            user,
+            count_fn=lambda user, window_start: Collaboration.objects.filter(
+                creator=user, created_at__gte=window_start
+            )
+            .exclude(user=user)
+            .count(),
+            limit=limit,
+            window_seconds=window,
+            zendesk_subject="User reached collaborator rate limit",
+            zendesk_description=(
+                "The following user has reached the rate limit for adding project "
+                f"collaborators, adding {limit} in the last {hours} hours\n\n"
+                f"{settings.DOCCLOUD_API_URL}{user_url}\n\n"
+                "This is a signal that the user may be using their account in an "
+                "inappropriate way."
+            ),
+        ):
+            raise exceptions.Throttled(
+                detail=f"You may only add {limit} collaborators every {hours} hours. "
+                "Please try again later."
+            )
 
     @extend_schema(tags=["project_collaborators"])
     def destroy(self, request, *args, **kwargs):

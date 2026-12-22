@@ -713,6 +713,12 @@ ANON_RL_MESSAGE = env(
     "message in error, please contact info@documentcloud.org",
 )
 
+# Collaborator Rate Limit
+# ------------------------------------------------------------------------------
+# max collaborators a user may add per window, in seconds
+COLLABORATOR_ADD_LIMIT = env.int("COLLABORATOR_ADD_LIMIT", default=100)
+COLLABORATOR_ADD_WINDOW = env.int("COLLABORATOR_ADD_WINDOW", default=60 * 60 * 24)
+
 # Page validation
 # ------------------------------------------------------------------------------
 MAX_PAGES = env.int("MAX_PAGES", default=50)
@@ -732,3 +738,10 @@ SQUARELET_SERVICE_USER_AGENT = env(
     "SQUARELET_SERVICE_USER_AGENT", default="DocumentCloud"
 )
 SOCIAL_AUTH_SQUARELET_USER_AGENT = SQUARELET_SERVICE_USER_AGENT
+
+# Zendesk
+# ------------------------------------------------------------------------------
+USE_ZENDESK = env.bool("USE_ZENDESK", default=False)
+ZENDESK_SUBDOMAIN = env("ZENDESK_SUBDOMAIN", default="")
+ZENDESK_EMAIL = env("ZENDESK_EMAIL", default="")
+ZENDESK_TOKEN = env("ZENDESK_TOKEN", default="")

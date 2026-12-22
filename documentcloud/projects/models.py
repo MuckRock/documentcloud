@@ -158,6 +158,11 @@ class Collaboration(models.Model):
         related_name="+",
         help_text=_("The user who created this collaboration"),
     )
+    created_at = AutoCreatedField(
+        _("created at"),
+        null=True,
+        help_text=_("Timestamp of when the collaboration was created"),
+    )
 
     class Meta:
         ordering = ("id",)
