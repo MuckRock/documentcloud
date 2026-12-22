@@ -182,17 +182,6 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
         },
-        "logzio": {
-            "class": "logzio.handler.LogzioHandler",
-            "level": "INFO",
-            "formatter": "logzioFormat",
-            "token": env("LOGZIO_TOKEN", default=""),
-            "logzio_type": "django",
-            "logs_drain_timeout": 5,
-            "url": "https://listener.logz.io:8071",
-            "debug": True,
-            "network_timeout": 10,
-        },
     },
     "root": {"level": "INFO", "handlers": ["console"]},
     "loggers": {
@@ -211,11 +200,28 @@ LOGGING = {
         "apscheduler": {"level": "ERROR", "handlers": ["console"], "propagate": False},
         "http_requests": {
             "level": "INFO",
-            "handlers": ["logzio"],
-            "propogate": False,
+            "handlers": ["console"],
+            "propagate": False,
         },
     },
 }
+
+# LogzioHandler raises at startup without a token, so only register it when one is set
+LOGZIO_TOKEN = env("LOGZIO_TOKEN", default="")
+if LOGZIO_TOKEN:
+    LOGGING["handlers"]["logzio"] = {
+        "class": "logzio.handler.LogzioHandler",
+        "level": "INFO",
+        "formatter": "logzioFormat",
+        "token": LOGZIO_TOKEN,
+        "logzio_type": "django",
+        "logs_drain_timeout": 5,
+        "url": "https://listener.logz.io:8071",
+        "debug": True,
+        "network_timeout": 10,
+    }
+    LOGGING["loggers"]["http_requests"]["handlers"] = ["logzio"]
+
 if env.bool("LOG_SQL", default=False):
     LOGGING["loggers"]["django.db.backends"]["level"] = "DEBUG"
 
