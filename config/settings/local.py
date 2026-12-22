@@ -24,7 +24,7 @@ SESSION_COOKIE_SAMESITE = None
 # EMAIL
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-host
-EMAIL_HOST = env("EMAIL_HOST", default="internal.dev.mailhog.com")
+EMAIL_HOST = env("EMAIL_HOST", default="dev.mailhog.com.internal")
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-port
 EMAIL_PORT = 1025
 
