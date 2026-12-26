@@ -727,6 +727,10 @@ DOCUMENTCLOUD_FETCH_USER_AGENT = env(
     "DOCUMENTCLOUD_FETCH_USER_AGENT",
     default="DocumentCloud https://www.documentcloud.org/home/ info@documentcloud.org",
 )
+# Allow documents to be uploaded by URL
+ENABLE_FILE_URL = env.bool("ENABLE_FILE_URL", default=True)
+# If set, documents may only be fetched from URLs starting with one of these
+FILE_URL_ALLOWED_PREFIXES = env.list("FILE_URL_ALLOWED_PREFIXES", default=[])
 
 SQUARELET_SERVICE_USER_AGENT = env(
     "SQUARELET_SERVICE_USER_AGENT", default="DocumentCloud"

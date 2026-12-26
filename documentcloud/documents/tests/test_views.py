@@ -171,6 +171,33 @@ class TestDocumentAPI:
         assert Document.objects.filter(pk=response_json["id"]).exists()
         assert "presigned_url" not in response_json
 
+    @override_settings(ENABLE_FILE_URL=False)
+    def test_create_file_url_disabled(self, client, user):
+        """Documents may not be uploaded by URL when it is disabled"""
+        client.force_authenticate(user=user)
+        data = {"title": "Test", "file_url": "https://cdn.example.com/test.pdf"}
+        for body in [data, [data]]:
+            response = client.post("/api/documents/", body, format="json")
+            assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @override_settings(FILE_URL_ALLOWED_PREFIXES=["https://cdn.example.com/"])
+    def test_create_file_url_not_allowed(self, client, user):
+        """Other URLs are refused when a list of allowed URLs is set"""
+        client.force_authenticate(user=user)
+        for url in ["http://127.0.0.1/", "https://cdn.example.com.evil.com/a.pdf"]:
+            data = {"title": "Test", "file_url": url}
+            for body in [data, [data]]:
+                response = client.post("/api/documents/", body, format="json")
+                assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @override_settings(FILE_URL_ALLOWED_PREFIXES=["https://cdn.example.com/"])
+    def test_create_file_url_allowed(self, client, user):
+        """Allowed URLs can still be used"""
+        client.force_authenticate(user=user)
+        data = {"title": "Test", "file_url": "https://cdn.example.com/test.pdf"}
+        response = client.post("/api/documents/", data, format="json")
+        assert response.status_code == status.HTTP_201_CREATED
+
     def test_create_file_url_bad_ocr_engine(self, client, user):
         """Non-premium user cannot set ocr engine to textract"""
         client.force_authenticate(user=user)
