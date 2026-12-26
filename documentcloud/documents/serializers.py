@@ -353,6 +353,11 @@ class DocumentSerializer(FlexFieldsModelSerializer):
     def validate_file_url(self, value):
         if self.instance and value:
             raise serializers.ValidationError("You may not update `file_url`")
+        if value and not settings.ENABLE_FILE_URL:
+            raise serializers.ValidationError("Uploading by URL is currently disabled")
+        allowed = settings.FILE_URL_ALLOWED_PREFIXES
+        if value and allowed and not value.startswith(tuple(allowed)):
+            raise serializers.ValidationError("Uploading from this URL is not allowed")
         return value
 
     def validate_delayed_index(self, value):
